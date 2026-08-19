@@ -1,0 +1,23 @@
+# Final Deployment Checklist
+
+- [ ] Create Supabase project
+- [ ] Run `supabase/schema.sql`
+- [ ] Run `supabase/seed.sql`
+- [ ] Create Supabase Auth user
+- [ ] Insert its UUID into `public.admin_users`
+- [ ] Set `VITE_SUPABASE_URL`
+- [ ] Set `VITE_SUPABASE_ANON_KEY`
+- [ ] Set `VITE_SITE_URL`
+- [ ] Run `npm install`
+- [ ] Run `npm run lint`
+- [ ] Run `npm run build`
+- [ ] Push to GitHub
+- [ ] Import repository into Vercel
+- [ ] Add the same environment variables in Vercel
+- [ ] Deploy
+- [ ] Test `/admin`
+- [ ] Test project create/edit/publish/delete
+- [ ] Test image upload
+- [ ] Test CV PDF upload
+- [ ] Test `/contact` submission and Admin Messages
+- [ ] Replace any remaining placeholder visuals/content before sharing publicly
