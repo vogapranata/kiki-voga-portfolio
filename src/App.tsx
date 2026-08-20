@@ -38,14 +38,15 @@ const AppContent: React.FC = () => {
   const { currentPath, navigate, user, authLoading } = useApp();
   const [editingProjectId, setEditingProjectId] = useState<string | null>(null);
 
-  // Parse path safely
   const path = currentPath || '/';
   const isAdmin = path.startsWith('/admin');
   const routeEditingProjectId = path.startsWith('/admin/project/edit/')
     ? decodeURIComponent(path.replace('/admin/project/edit/', ''))
     : null;
 
-  // Admin routing logic
+  // =========================
+  // ADMIN ROUTING
+  // =========================
   if (isAdmin) {
     if (authLoading) {
       return (
@@ -66,7 +67,6 @@ const AppContent: React.FC = () => {
       );
     }
 
-    // Determine admin subtab from path
     let adminTab = 'overview';
 
     if (path === '/admin/projects') {
@@ -163,50 +163,53 @@ const AppContent: React.FC = () => {
     );
   }
 
-  // Public routing
+  // =========================
+  // PUBLIC WEBSITE
+  // Animated background ONLY exists here,
+  // never inside the Admin CMS.
+  // =========================
   return (
-    <div className="relative z-[1] min-h-screen bg-transparent text-neutral-900 dark:text-white flex flex-col justify-between selection:bg-blue-600 selection:text-white transition-colors duration-300">
-      <CustomCursor />
+    <>
+      <AnimatedBackground />
+      <IntroLoader />
 
-      <Navbar currentPath={path} onNavigate={navigate} />
+      <div className="relative z-[1] min-h-screen bg-transparent text-neutral-900 dark:text-white flex flex-col justify-between selection:bg-blue-600 selection:text-white transition-colors duration-300">
+        <CustomCursor />
 
-      <main className="flex-1">
-        {path === '/' && <HomePage onNavigate={navigate} />}
+        <Navbar currentPath={path} onNavigate={navigate} />
 
-        {path === '/work' && <WorkPage onNavigate={navigate} />}
+        <main className="flex-1">
+          {path === '/' && <HomePage onNavigate={navigate} />}
 
-        {path.startsWith('/work/') && (
-          <ProjectDetailPage
-            slug={path.replace('/work/', '')}
-            onNavigate={navigate}
-          />
-        )}
+          {path === '/work' && <WorkPage onNavigate={navigate} />}
 
-        {path === '/about' && <AboutPage onNavigate={navigate} />}
+          {path.startsWith('/work/') && (
+            <ProjectDetailPage
+              slug={path.replace('/work/', '')}
+              onNavigate={navigate}
+            />
+          )}
 
-        {path === '/resume' && <ResumePage onNavigate={navigate} />}
+          {path === '/about' && <AboutPage onNavigate={navigate} />}
 
-        {path === '/contact' && <ContactPage />}
-      </main>
+          {path === '/resume' && <ResumePage onNavigate={navigate} />}
 
-      <Footer onNavigate={navigate} />
+          {path === '/contact' && <ContactPage />}
+        </main>
 
-      <ToastContainer />
-    </div>
+        <Footer onNavigate={navigate} />
+        <ToastContainer />
+      </div>
+    </>
   );
 };
 
 export function App() {
   return (
-    <>
-      <AnimatedBackground />
-
-      <AppProvider>
-        <SeoManager />
-        <IntroLoader />
-        <AppContent />
-      </AppProvider>
-    </>
+    <AppProvider>
+      <SeoManager />
+      <AppContent />
+    </AppProvider>
   );
 }
 
