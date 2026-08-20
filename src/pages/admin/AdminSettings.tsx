@@ -6,7 +6,7 @@ import { ImageUpload } from '../../components/ui/ImageUpload';
 export const AdminSettings: React.FC = () => {
   const { settings, updateSettings, isOnlineSupabase, showToast, refreshData } = useApp();
 
-  const [siteName, setSiteName] = useState(settings.site_name);
+  const [siteName, setSiteName] = useState(settings.site_name || settings.website_name || 'Kiki Voga Pranata');
   const [myName, setMyName] = useState(settings.my_name);
   const [jobTitleId, setJobTitleId] = useState(settings.job_title_id);
   const [jobTitleEn, setJobTitleEn] = useState(settings.job_title_en);
@@ -20,6 +20,7 @@ export const AdminSettings: React.FC = () => {
   const [dribbble, setDribbble] = useState(settings.social_dribbble || '');
   const [github, setGithub] = useState(settings.social_github || '');
   const [logoUrl, setLogoUrl] = useState(settings.logo_url || '');
+  const [faviconUrl, setFaviconUrl] = useState(settings.favicon_url || '');
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,6 +40,7 @@ export const AdminSettings: React.FC = () => {
       social_dribbble: dribbble,
       social_github: github,
       logo_url: logoUrl,
+      favicon_url: faviconUrl,
     });
 
     showToast('Pengaturan website berhasil disimpan!', 'success');
@@ -247,6 +249,73 @@ export const AdminSettings: React.FC = () => {
                 className="w-full px-4 py-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-xs focus:outline-none"
               />
             </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-xs font-accent uppercase font-bold text-neutral-700 dark:text-neutral-300">
+                Dribbble URL
+              </label>
+              <input
+                type="url"
+                value={dribbble}
+                onChange={(e) => setDribbble(e.target.value)}
+                placeholder="https://dribbble.com/kikivoga"
+                className="w-full px-4 py-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-xs focus:outline-none"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* SECTION 4: BRAND ASSETS */}
+        <div className="p-8 rounded-3xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 space-y-6 shadow-xs">
+          <div>
+            <h2 className="font-display font-bold text-lg text-neutral-900 dark:text-white">
+              4. Logo, Favicon & Warna Aksen
+            </h2>
+            <p className="text-xs text-neutral-500 mt-1">
+              Logo akan dipakai di navbar jika diisi. Favicon akan dipakai sebagai ikon tab browser.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <ImageUpload
+              label="Logo Navbar"
+              helperText="PNG/JPG/WebP. Gunakan logo horizontal atau monogram dengan background transparan."
+              value={logoUrl}
+              onChange={setLogoUrl}
+              aspectRatio="auto"
+            />
+
+            <ImageUpload
+              label="Favicon / Ikon Tab Browser"
+              helperText="Gunakan ikon persegi sederhana agar tetap terbaca pada ukuran kecil."
+              value={faviconUrl}
+              onChange={setFaviconUrl}
+              aspectRatio="square"
+            />
+          </div>
+
+          <div className="space-y-2 max-w-sm">
+            <label className="block text-xs font-accent uppercase font-bold text-neutral-700 dark:text-neutral-300">
+              Warna Aksen Utama
+            </label>
+            <div className="flex items-center gap-3">
+              <input
+                type="color"
+                value={accentColor || '#2563EB'}
+                onChange={(e) => setAccentColor(e.target.value)}
+                className="h-11 w-14 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent cursor-pointer"
+              />
+              <input
+                type="text"
+                value={accentColor}
+                onChange={(e) => setAccentColor(e.target.value)}
+                placeholder="#2563EB"
+                className="flex-1 px-4 py-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-xs font-mono focus:outline-none focus:border-blue-500"
+              />
+            </div>
+            <p className="text-[11px] text-neutral-500">
+              Saat ini komponen inti tetap memakai sistem biru bawaan; nilai ini disimpan untuk pengembangan tema berikutnya.
+            </p>
           </div>
         </div>
 

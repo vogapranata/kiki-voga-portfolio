@@ -37,7 +37,10 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
     setErrorMessage(null);
     setUploadProgress(10);
 
-    const fileArray = Array.from(files);
+    const fileArray = Array.from(files).slice(0, 12);
+    if (files.length > 12) {
+      showToast('Maksimal 12 gambar per sekali upload. File selebihnya dilewati.', 'info');
+    }
     const uploadedResults: { url: string; dimensions: string; size: number; name: string }[] = [];
 
     try {
@@ -45,6 +48,11 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
         const file = fileArray[i];
         if (!file.type.startsWith('image/')) {
           showToast(`File "${file.name}" bukan format gambar`, 'error');
+          continue;
+        }
+
+        if (file.size > 25 * 1024 * 1024) {
+          showToast(`File "${file.name}" terlalu besar. Maksimal 25 MB sebelum optimasi.`, 'error');
           continue;
         }
 

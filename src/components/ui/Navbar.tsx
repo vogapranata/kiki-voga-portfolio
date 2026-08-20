@@ -52,10 +52,20 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, onNavigate }) => {
             onClick={() => handleNavClick('/')}
             className="group flex items-center gap-2.5 text-left focus:outline-none"
           >
-            <span className="w-2.5 h-2.5 rounded-full bg-blue-600 group-hover:scale-125 transition-transform duration-300" />
-            <span className="font-display font-extrabold text-lg md:text-xl tracking-tight text-neutral-900 dark:text-white">
-              KIKI VOGA
-            </span>
+            {settings.logo_url ? (
+              <img
+                src={settings.logo_url}
+                alt={settings.site_name || settings.website_name || settings.my_name}
+                className="h-8 md:h-9 w-auto max-w-[160px] object-contain"
+              />
+            ) : (
+              <>
+                <span className="w-2.5 h-2.5 rounded-full bg-blue-600 group-hover:scale-125 transition-transform duration-300" />
+                <span className="font-display font-extrabold text-lg md:text-xl tracking-tight text-neutral-900 dark:text-white">
+                  KIKI VOGA
+                </span>
+              </>
+            )}
           </button>
 
           {/* Desktop Nav Links */}

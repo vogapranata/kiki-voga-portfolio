@@ -15,7 +15,7 @@ export const supabase: SupabaseClient | null = isSupabaseConfigured
 
 /**
  * Client-side image compressor:
- * Converts any uploaded image (JPEG, PNG, HEIC) to an optimized WebP format
+ * Converts browser-decodable uploaded images (JPEG, PNG, WebP, etc.) to optimized WebP
  * resized to a max bounding box (default: 2200px) with quality ~0.85
  */
 export async function optimizeImage(file: File, maxWidth = 2200, maxHeight = 2200, quality = 0.85): Promise<{

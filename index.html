@@ -1,8 +1,14 @@
 <!doctype html>
-<html lang="en">
+<html lang="id">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      try {
+        const savedTheme = JSON.parse(localStorage.getItem('kvp_portfolio_theme') || '"light"');
+        document.documentElement.classList.toggle('dark', savedTheme === 'dark');
+      } catch {}
+    </script>
     <title>Kiki Voga Pranata — Digital Creative & Web Designer</title>
     <meta name="description" content="Portfolio of Kiki Voga Pranata: Digital Creative & Web Designer specializing in Brand Identity, Digital Marketing, UI/UX, and Web Development." />
     <meta property="og:title" content="Kiki Voga Pranata — Digital Creative & Web Designer" />

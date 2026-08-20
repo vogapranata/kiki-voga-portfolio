@@ -12,7 +12,7 @@ export const ContactPage: React.FC = () => {
   const [phone, setPhone] = useState('');
   const [company, setCompany] = useState('');
   const [projectType, setProjectType] = useState('Branding & Identity');
-  const [budgetRange, setBudgetRange] = useState('< Rp 15 Juta / < $1k');
+  const [budgetRange, setBudgetRange] = useState('< Rp 10 Juta');
   const [message, setMessage] = useState('');
   const [honeypot, setHoneypot] = useState(''); // Spam protection
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -52,25 +52,30 @@ export const ContactPage: React.FC = () => {
       return;
     }
 
-if (!name.trim() || !email.trim() || message.trim().length < 10) {
-  showToast(
-    language === 'id'
-      ? 'Nama, email, dan pesan minimal 10 karakter wajib diisi.'
-      : 'Name, email, and a message of at least 10 characters are required.',
-    'error'
-  );
-  return;
-}
+    const cleanName = name.trim();
+    const cleanEmail = email.trim();
+    const cleanMessage = message.trim();
+    const emailLooksValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail);
+
+    if (cleanName.length < 2 || !emailLooksValid || cleanMessage.length < 10) {
+      showToast(
+        language === 'id'
+          ? 'Isi nama minimal 2 karakter, email yang valid, dan pesan minimal 10 karakter.'
+          : 'Enter a name of at least 2 characters, a valid email, and a message of at least 10 characters.',
+        'error'
+      );
+      return;
+    }
 
     setIsSubmitting(true);
     const success = await addMessage({
-      name: name.trim(),
-      email: email.trim(),
+      name: cleanName,
+      email: cleanEmail,
       phone: phone.trim() || undefined,
       company: company.trim() || undefined,
       project_type: projectType,
       budget_range: budgetRange,
-      message: message.trim(),
+      message: cleanMessage,
     });
     setIsSubmitting(false);
 
@@ -251,6 +256,8 @@ if (!name.trim() || !email.trim() || message.trim().length < 10) {
                     <input
                       type="text"
                       required
+                      minLength={2}
+                      maxLength={120}
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="e.g. Sarah Pratama"
@@ -265,6 +272,7 @@ if (!name.trim() || !email.trim() || message.trim().length < 10) {
                     <input
                       type="email"
                       required
+                      maxLength={254}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="sarah@example.com"
@@ -328,6 +336,7 @@ if (!name.trim() || !email.trim() || message.trim().length < 10) {
 <textarea
   required
   minLength={10}
+  maxLength={5000}
   rows={4}
   value={message}
   onChange={(e) => setMessage(e.target.value)}

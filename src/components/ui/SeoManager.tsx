@@ -16,6 +16,8 @@ export const SeoManager: React.FC = () => {
   useEffect(() => {
     const isId = language === 'id';
     const path = currentPath || '/';
+    const configuredSiteUrl = String((import.meta as any).env?.VITE_SITE_URL || '').trim().replace(/\/$/, '');
+    const siteBaseUrl = /^https?:\/\//i.test(configuredSiteUrl) ? configuredSiteUrl : window.location.origin;
     const baseTitle = isId ? seo.site_title_id : seo.site_title_en;
     const baseDescription = isId ? seo.meta_description_id : seo.meta_description_en;
     let title = baseTitle;
@@ -52,13 +54,23 @@ export const SeoManager: React.FC = () => {
       content: path.startsWith('/admin') ? 'noindex,nofollow' : 'index,follow,max-image-preview:large',
     });
 
+    if (settings.favicon_url) {
+      let favicon = document.head.querySelector<HTMLLinkElement>('link[rel="icon"]');
+      if (!favicon) {
+        favicon = document.createElement('link');
+        favicon.rel = 'icon';
+        document.head.appendChild(favicon);
+      }
+      favicon.href = settings.favicon_url;
+    }
+
     let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonical) {
       canonical = document.createElement('link');
       canonical.rel = 'canonical';
       document.head.appendChild(canonical);
     }
-    canonical.href = `${window.location.origin}${path}`;
+    canonical.href = `${siteBaseUrl}${path}`;
 
     const oldJsonLd = document.getElementById('portfolio-jsonld');
     oldJsonLd?.remove();
@@ -70,7 +82,7 @@ export const SeoManager: React.FC = () => {
         '@context': 'https://schema.org',
         '@type': 'Person',
         name: settings.my_name,
-        url: window.location.origin,
+        url: siteBaseUrl,
         email: settings.email ? `mailto:${settings.email}` : undefined,
         jobTitle: isId ? settings.job_title_id : settings.job_title_en,
         address: settings.location ? { '@type': 'PostalAddress', addressLocality: settings.location } : undefined,

@@ -507,7 +507,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (currentUser) void upsertSingleton('settings', updated).catch((e) => persistError('Gagal menyimpan pengaturan', e));
       return updated;
     });
-    showToast('Pengaturan website berhasil disimpan');
   };
 
   // Hero
@@ -830,14 +829,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return false;
     }
     try {
-await createContactMessage(msg);
+      await createContactMessage(msg);
 
-if (currentUser) {
-  const refreshedMessages = await fetchMessages();
-  setMessages(refreshedMessages);
-}
+      if (currentUser) {
+        const refreshedMessages = await fetchMessages();
+        setMessages(refreshedMessages);
+      }
 
-return true;
+      return true;
     } catch (e) {
       persistError('Gagal mengirim pesan', e);
       return false;
