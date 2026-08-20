@@ -830,9 +830,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return false;
     }
     try {
-      const created = await createContactMessage(msg);
-      if (currentUser) setMessages((prev) => [created, ...prev]);
-      return true;
+await createContactMessage(msg);
+
+if (currentUser) {
+  const refreshedMessages = await fetchMessages();
+  setMessages(refreshedMessages);
+}
+
+return true;
     } catch (e) {
       persistError('Gagal mengirim pesan', e);
       return false;

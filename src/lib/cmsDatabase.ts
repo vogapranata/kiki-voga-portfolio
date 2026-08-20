@@ -126,15 +126,17 @@ export async function fetchMessages(): Promise<ContactMessage[]> {
 
 export async function createContactMessage(
   message: Omit<ContactMessage, 'id' | 'created_at' | 'status'>
-): Promise<ContactMessage> {
+): Promise<void> {
   const client = requireClient();
-  const { data, error } = await client
+
+  const { error } = await client
     .from('contact_messages')
-    .insert({ ...message, status: 'unread' })
-    .select('id,name,email,phone,company,project_type,budget_range,message,status,created_at')
-    .single();
+    .insert({
+      ...message,
+      status: 'unread',
+    });
+
   if (error) throw error;
-  return data as ContactMessage;
 }
 
 export async function setContactMessageStatus(

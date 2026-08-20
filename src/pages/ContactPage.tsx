@@ -52,10 +52,15 @@ export const ContactPage: React.FC = () => {
       return;
     }
 
-    if (!name.trim() || !email.trim() || !message.trim()) {
-      showToast(language === 'id' ? 'Mohon lengkapi formulir wajib' : 'Please fill in required fields', 'error');
-      return;
-    }
+if (!name.trim() || !email.trim() || message.trim().length < 10) {
+  showToast(
+    language === 'id'
+      ? 'Nama, email, dan pesan minimal 10 karakter wajib diisi.'
+      : 'Name, email, and a message of at least 10 characters are required.',
+    'error'
+  );
+  return;
+}
 
     setIsSubmitting(true);
     const success = await addMessage({
@@ -320,11 +325,12 @@ export const ContactPage: React.FC = () => {
                   <label className="block text-xs font-accent uppercase font-bold text-neutral-700 dark:text-neutral-300">
                     {language === 'id' ? 'Detail Proyek atau Pesan *' : 'Project Details or Message *'}
                   </label>
-                  <textarea
-                    required
-                    rows={4}
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
+<textarea
+  required
+  minLength={10}
+  rows={4}
+  value={message}
+  onChange={(e) => setMessage(e.target.value)}
                     placeholder={
                       language === 'id'
                         ? 'Ceritakan tentang kebutuhan proyek, tujuan, atau timeline yang diharapkan...'
