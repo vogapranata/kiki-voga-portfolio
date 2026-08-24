@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { motion } from 'motion/react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, ExternalLink, Calendar, User, Layers, Wrench, CheckCircle2 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { ProjectMediaGallery } from '../components/ui/ProjectMediaGallery';
 
 interface ProjectDetailPageProps {
   slug: string;
@@ -285,47 +286,14 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ slug, onNa
           </section>
         )}
       </div>
-
       {/* Project Gallery */}
       {currentProject.gallery && currentProject.gallery.length > 0 && (
-        <section className="max-w-7xl mx-auto px-6 md:px-12 my-24 space-y-8">
-          <div className="text-center mb-8">
-            <span className="text-xs font-accent uppercase tracking-widest text-blue-600 dark:text-blue-400 font-bold">
-              {language === 'id' ? 'Galeri Dokumentasi Visual' : 'Visual Project Gallery'}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {currentProject.gallery.map((g) => {
-              const colClass =
-                g.col_span === 3
-                  ? 'md:col-span-3 aspect-[16/9]'
-                  : g.col_span === 2
-                  ? 'md:col-span-2 aspect-[16/10]'
-                  : 'md:col-span-1 aspect-square';
-
-              return (
-                <div
-                  key={g.id}
-                  className={`rounded-2xl overflow-hidden border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900 group relative ${colClass}`}
-                >
-                  <img
-                    src={g.url}
-                    alt="Gallery item"
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  {(g.caption_id || g.caption_en) && (
-                    <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/80 to-transparent text-white text-xs opacity-0 group-hover:opacity-100 transition-opacity">
-                      {language === 'id' ? g.caption_id : g.caption_en}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </section>
+        <ProjectMediaGallery
+          items={currentProject.gallery}
+          language={language}
+        />
       )}
+
 
       {/* NEXT PROJECT FOOTER */}
       {nextProject && nextProject.id !== currentProject.id && (

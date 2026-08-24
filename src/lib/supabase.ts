@@ -15,7 +15,7 @@ export const supabase: SupabaseClient | null = isSupabaseConfigured
 
 /**
  * Client-side image compressor:
- * Converts browser-decodable uploaded images (JPEG, PNG, WebP, etc.) to optimized WebP
+ * Converts any uploaded image (JPEG, PNG, HEIC) to an optimized WebP format
  * resized to a max bounding box (default: 2200px) with quality ~0.85
  */
 export async function optimizeImage(file: File, maxWidth = 2200, maxHeight = 2200, quality = 0.85): Promise<{
@@ -180,3 +180,107 @@ export async function uploadDocumentFile(file: File, bucket = 'portfolio-media')
   const { data: publicData } = supabase.storage.from(bucket).getPublicUrl(data.path);
   return { url: publicData.publicUrl, name: data.path, size: file.size };
 }
+
+/**
+ * Upload mixed project gallery media.
+ * Images keep using the existing WebP optimizer.
+ * Videos are uploaded without transcoding, so compress/export them before upload
+ * for the best loading performance.
+ */
+export async function uploadProjectMediaFile(
+  file: File,
+  bucket = 'portfolio-media'
+): Promise<{
+  url: string;
+  name: string;
+  size: number;
+  dimensions: string;
+  mimeType: string;
+  mediaType: 'image' | 'video';
+}> {
+  if (file.type.startsWith('image/')) {
+    const image = await uploadMediaFile(file, bucket);
+    return {
+      ...image,
+      mimeType: 'image/webp',
+      mediaType: 'image',
+    };
+  }
+
+  if (!file.type.startsWith('video/')) {
+    throw new Error('Format media tidak didukung.');
+  }
+
+  if (!isSupabaseConfigured || !supabase) {
+    throw new Error('Upload video membutuhkan Supabase Storage yang aktif.');
+  }
+
+  const allowedTypes = ['video/mp4', 'video/webm', 'video/quicktime'];
+  if (!allowedTypes.includes(file.type)) {
+    throw new Error('Gunakan video MP4, WebM, atau MOV.');
+  }
+
+  const maxVideoSize = 50 * 1024 * 1024;
+  if (file.size > maxVideoSize) {
+    throw new Error(`Video ${file.name} melebihi batas 50 MB.`);
+  }
+
+  const dimensions = await new Promise<string>((resolve) => {
+    const video = document.createElement('video');
+    const objectUrl = URL.createObjectURL(file);
+
+    video.preload = 'metadata';
+    video.muted = true;
+
+    video.onloadedmetadata = () => {
+      const result =
+        video.videoWidth && video.videoHeight
+          ? `${video.videoWidth}x${video.videoHeight}`
+          : 'video';
+      URL.revokeObjectURL(objectUrl);
+      resolve(result);
+    };
+
+    video.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve('video');
+    };
+
+    video.src = objectUrl;
+  });
+
+  const extension =
+    file.name.split('.').pop()?.toLowerCase() ||
+    (file.type === 'video/webm' ? 'webm' : file.type === 'video/quicktime' ? 'mov' : 'mp4');
+
+  const cleanName = file.name
+    .replace(/\.[^/.]+$/, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]/g, '-');
+
+  const now = new Date();
+  const folder = `videos/${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const path = `${folder}/${cleanName}-${crypto.randomUUID()}.${extension}`;
+
+  const { data, error } = await supabase.storage.from(bucket).upload(path, file, {
+    contentType: file.type,
+    cacheControl: '31536000',
+    upsert: false,
+  });
+
+  if (error) {
+    throw new Error(`Upload video gagal: ${error.message}`);
+  }
+
+  const { data: publicData } = supabase.storage.from(bucket).getPublicUrl(data.path);
+
+  return {
+    url: publicData.publicUrl,
+    name: data.path,
+    size: file.size,
+    dimensions,
+    mimeType: file.type,
+    mediaType: 'video',
+  };
+}
+

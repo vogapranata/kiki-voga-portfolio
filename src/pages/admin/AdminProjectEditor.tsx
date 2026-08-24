@@ -17,6 +17,7 @@ import {
 import { useApp } from '../../context/AppContext';
 import { Project, GalleryItem, ProjectMetric } from '../../types';
 import { ImageUpload } from '../../components/ui/ImageUpload';
+import { GalleryMediaUpload, UploadedGalleryMedia } from '../../components/ui/GalleryMediaUpload';
 
 interface AdminProjectEditorProps {
   projectId: string | null; // null for new project
@@ -161,13 +162,17 @@ export const AdminProjectEditor: React.FC<AdminProjectEditorProps> = ({
   };
 
   // Gallery handlers
-  const handleAddGalleryImages = (uploaded: { url: string }[]) => {
+  const handleAddGalleryMedia = (uploaded: UploadedGalleryMedia[]) => {
     const newItems: GalleryItem[] = uploaded.map((item, idx) => ({
       id: `gal-${Date.now()}-${idx}`,
       url: item.url,
-      col_span: 3,
+      media_type: item.mediaType,
+      mime_type: item.mimeType,
+      aspect_ratio: 'portrait',
+      col_span: 1,
       sort_order: gallery.length + idx + 1,
     }));
+
     setGallery((prev) => [...prev, ...newItems]);
   };
 
@@ -726,94 +731,103 @@ export const AdminProjectEditor: React.FC<AdminProjectEditorProps> = ({
             />
           </div>
         </div>
-
-        {/* SECTION 4: GALLERY IMAGES MANAGER */}
+        {/* SECTION 4: MIXED MEDIA GALLERY MANAGER */}
         <div className="p-8 rounded-3xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 space-y-6 shadow-xs">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h2 className="font-display font-bold text-lg text-neutral-900 dark:text-white">
-                4. Galeri Gambar Proyek
-              </h2>
-              <p className="text-xs text-neutral-500">
-                Unggah banyak gambar sekaligus (otomatis dikompresi ke WebP)
-              </p>
-            </div>
+          <div>
+            <h2 className="font-display font-bold text-lg text-neutral-900 dark:text-white">
+              4. Galeri Dokumentasi Visual
+            </h2>
+            <p className="text-xs text-neutral-500 mt-1">
+              Upload foto atau video. Tampilan publik menggunakan kartu portrait rasio 4:5 dengan gaya floating editorial.
+            </p>
           </div>
 
-          <ImageUpload
-            multiple
-            label="Upload Multi-Gambar Galeri"
-            onMultipleUpload={handleAddGalleryImages}
-            aspectRatio="auto"
-            onChange={() => {}}
-          />
+          <GalleryMediaUpload onUpload={handleAddGalleryMedia} />
 
           {gallery.length > 0 && (
             <div className="space-y-4 pt-4">
               <p className="text-xs font-bold uppercase tracking-wider text-neutral-500">
-                Daftar Gambar Galeri ({gallery.length})
+                Media Galeri ({gallery.length})
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {gallery.map((g, idx) => (
-                  <div
-                    key={g.id}
-                    className="p-3 rounded-2xl bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 space-y-2"
-                  >
-                    <div className="relative aspect-[16/10] rounded-xl overflow-hidden bg-neutral-200 dark:bg-neutral-900">
-                      <img
-                        src={g.url}
-                        alt="Gallery"
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => removeGalleryItem(g.id)}
-                        className="absolute top-2 right-2 p-1.5 rounded-full bg-red-600 text-white hover:bg-red-700"
-                        title="Hapus gambar"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
+                {gallery.map((g, idx) => {
+                  const isVideo =
+                    g.media_type === 'video' ||
+                    g.mime_type?.startsWith('video/') ||
+                    /\.(mp4|webm|mov|m4v)(?:$|\?)/i.test(g.url);
 
-                    <div className="space-y-1">
-                      <label className="text-[10px] font-bold uppercase text-neutral-500">
-                        Lebar Kolom Grid:
-                      </label>
-                      <select
-                        value={g.col_span || 3}
-                        onChange={(e) => updateGalleryItem(g.id, { col_span: Number(e.target.value) as 1 | 2 | 3 })}
-                        className="w-full px-2 py-1 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-xs"
-                      >
-                        <option value={3}>Lebar Penuh (3 Kolom)</option>
-                        <option value={2}>Sedang (2 Kolom)</option>
-                        <option value={1}>Kecil (1 Kolom)</option>
-                      </select>
-                    </div>
+                  return (
+                    <div
+                      key={g.id}
+                      className="p-3 rounded-2xl bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 space-y-3"
+                    >
+                      <div className="relative aspect-[4/5] rounded-xl overflow-hidden bg-neutral-200 dark:bg-neutral-900">
+                        {isVideo ? (
+                          <video
+                            src={g.url}
+                            muted
+                            playsInline
+                            controls
+                            preload="metadata"
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <img
+                            src={g.url}
+                            alt="Gallery"
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover"
+                          />
+                        )}
 
-                    <div className="space-y-1">
-                      <label className="text-[10px] font-bold uppercase text-neutral-500">
-                        Keterangan Foto:
-                      </label>
-                      <input
-                        type="text"
-                        value={activeLangTab === 'id' ? g.caption_id || '' : g.caption_en || ''}
-                        onChange={(e) =>
-                          activeLangTab === 'id'
-                            ? updateGalleryItem(g.id, { caption_id: e.target.value })
-                            : updateGalleryItem(g.id, { caption_en: e.target.value })
-                        }
-                        placeholder="Caption foto..."
-                        className="w-full px-2 py-1 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-xs"
-                      />
+                        <span className="absolute top-2 left-2 px-2 py-1 rounded-full bg-black/60 text-white text-[9px] font-bold uppercase">
+                          {isVideo ? 'Video' : 'Foto'} · 4:5
+                        </span>
+
+                        <button
+                          type="button"
+                          onClick={() => removeGalleryItem(g.id)}
+                          className="absolute top-2 right-2 p-1.5 rounded-full bg-red-600 text-white hover:bg-red-700"
+                          title="Hapus media"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold uppercase text-neutral-500">
+                          Keterangan Media ({activeLangTab.toUpperCase()}):
+                        </label>
+                        <input
+                          type="text"
+                          value={
+                            activeLangTab === 'id'
+                              ? g.caption_id || ''
+                              : g.caption_en || ''
+                          }
+                          onChange={(e) =>
+                            activeLangTab === 'id'
+                              ? updateGalleryItem(g.id, { caption_id: e.target.value })
+                              : updateGalleryItem(g.id, { caption_en: e.target.value })
+                          }
+                          placeholder={isVideo ? 'Caption video...' : 'Caption foto...'}
+                          className="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-xs"
+                        />
+                      </div>
+
+                      <div className="flex items-center justify-between text-[10px] text-neutral-500">
+                        <span>Urutan #{idx + 1}</span>
+                        <span>{g.media_type || (isVideo ? 'video' : 'image')}</span>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}
         </div>
+
 
         {/* SECTION 5: CUSTOM METRICS BUILDER */}
         <div className="p-8 rounded-3xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 space-y-6 shadow-xs">

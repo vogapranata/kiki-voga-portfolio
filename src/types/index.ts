@@ -18,6 +18,11 @@ export interface GalleryItem {
   aspect_ratio?: 'square' | 'landscape' | 'portrait' | 'wide';
   col_span?: 1 | 2 | 3;
   sort_order: number;
+
+  // Mixed project media support.
+  media_type?: 'image' | 'video';
+  mime_type?: string;
+  poster_url?: string;
 }
 
 export interface Project {
