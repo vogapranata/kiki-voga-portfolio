@@ -1,54 +1,78 @@
 import React, { useEffect, useRef } from 'react';
+import './AnimatedBackground.css';
 
-export default function AnimatedBackground() {
-  const backgroundRef = useRef<HTMLDivElement>(null);
+const AnimatedBackground: React.FC = () => {
+  const rootRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const element = backgroundRef.current;
-    if (!element) return;
+    const el = rootRef.current;
+    if (!el) return;
 
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const finePointer = window.matchMedia('(pointer: fine)').matches;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
 
-    if (reducedMotion || !finePointer) return;
+    if (reduceMotion || coarsePointer) {
+      el.style.setProperty('--mx', '0');
+      el.style.setProperty('--my', '0');
+      return;
+    }
 
     let frame = 0;
+    let targetX = 0;
+    let targetY = 0;
+    let currentX = 0;
+    let currentY = 0;
 
-    const handlePointerMove = (event: PointerEvent) => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const x = (event.clientX / window.innerWidth - 0.5) * 26;
-        const y = (event.clientY / window.innerHeight - 0.5) * 20;
-        element.style.setProperty('--bg-parallax-x', `${x}px`);
-        element.style.setProperty('--bg-parallax-y', `${y}px`);
-      });
+    const onPointerMove = (event: PointerEvent) => {
+      const x = event.clientX / window.innerWidth;
+      const y = event.clientY / window.innerHeight;
+      targetX = (x - 0.5) * 2;
+      targetY = (y - 0.5) * 2;
     };
 
-    const handlePointerLeave = () => {
-      element.style.setProperty('--bg-parallax-x', '0px');
-      element.style.setProperty('--bg-parallax-y', '0px');
+    const onPointerLeave = () => {
+      targetX = 0;
+      targetY = 0;
     };
 
-    window.addEventListener('pointermove', handlePointerMove, { passive: true });
-    document.documentElement.addEventListener('mouseleave', handlePointerLeave);
+    const animate = () => {
+      currentX += (targetX - currentX) * 0.075;
+      currentY += (targetY - currentY) * 0.075;
+
+      el.style.setProperty('--mx', currentX.toFixed(4));
+      el.style.setProperty('--my', currentY.toFixed(4));
+
+      frame = window.requestAnimationFrame(animate);
+    };
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    document.documentElement.addEventListener('mouseleave', onPointerLeave);
+    frame = window.requestAnimationFrame(animate);
 
     return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener('pointermove', handlePointerMove);
-      document.documentElement.removeEventListener('mouseleave', handlePointerLeave);
+      window.removeEventListener('pointermove', onPointerMove);
+      document.documentElement.removeEventListener('mouseleave', onPointerLeave);
+      window.cancelAnimationFrame(frame);
     };
   }, []);
 
   return (
-    <div ref={backgroundRef} className="animated-bg" aria-hidden="true">
-      <div className="animated-bg__parallax">
-        <div className="animated-bg__orb animated-bg__orb--1" />
-        <div className="animated-bg__orb animated-bg__orb--2" />
-        <div className="animated-bg__orb animated-bg__orb--3" />
-        <div className="animated-bg__orb animated-bg__orb--4" />
-      </div>
-      <div className="animated-bg__grid" />
-      <div className="animated-bg__vignette" />
+    <div ref={rootRef} className="kv-motion-bg" aria-hidden="true">
+      <div className="kv-motion-bg__wash" />
+      <div className="kv-motion-bg__grid kv-motion-bg__depth-1" />
+      <div className="kv-motion-bg__line kv-motion-bg__line--a kv-motion-bg__depth-2" />
+      <div className="kv-motion-bg__line kv-motion-bg__line--b kv-motion-bg__depth-3" />
+      <div className="kv-motion-bg__arc kv-motion-bg__arc--1 kv-motion-bg__depth-2" />
+      <div className="kv-motion-bg__arc kv-motion-bg__arc--2 kv-motion-bg__depth-3" />
+      <div className="kv-motion-bg__orb kv-motion-bg__orb--1 kv-motion-bg__depth-3" />
+      <div className="kv-motion-bg__orb kv-motion-bg__orb--2 kv-motion-bg__depth-2" />
+      <div className="kv-motion-bg__orb kv-motion-bg__orb--3 kv-motion-bg__depth-1" />
+      <div className="kv-motion-bg__dot kv-motion-bg__dot--1 kv-motion-bg__depth-4" />
+      <div className="kv-motion-bg__dot kv-motion-bg__dot--2 kv-motion-bg__depth-3" />
+      <div className="kv-motion-bg__dot kv-motion-bg__dot--3 kv-motion-bg__depth-2" />
+      <div className="kv-motion-bg__noise" />
     </div>
   );
-}
+};
+
+export default AnimatedBackground;
