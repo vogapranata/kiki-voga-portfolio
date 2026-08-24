@@ -4,6 +4,7 @@ import { ArrowUpRight, ArrowRight, Sparkles, CheckCircle2, MessageCircle, Mail, 
 import { useApp } from '../context/AppContext';
 import { Marquee } from '../components/ui/Marquee';
 import { IconRenderer } from '../components/ui/IconRenderer';
+import { SelectedWorkSlider } from '../components/ui/SelectedWorkSlider';
 
 interface HomePageProps {
   onNavigate: (path: string) => void;
@@ -136,110 +137,13 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
 
       {/* SECTION 02: MARQUEE */}
       <Marquee />
-
       {/* SECTION 03: SELECTED WORK */}
-      <section id="selected-work-section" className="py-24 max-w-7xl mx-auto px-6 md:px-12">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-4">
-          <div>
-            <span className="text-xs font-accent uppercase tracking-widest text-blue-600 dark:text-blue-400 font-bold">
-              {language === 'id' ? 'Proyek Terpilih' : 'Curated Portfolio'}
-            </span>
-            <h2 className="font-display font-extrabold text-3xl sm:text-4xl text-neutral-900 dark:text-white tracking-tight mt-2">
-              {language === 'id' ? 'Karya Pilihan' : 'Selected Work'}
-            </h2>
-          </div>
+      <SelectedWorkSlider
+        projects={featuredProjects}
+        language={language}
+        onViewAll={() => onNavigate('/work')}
+      />
 
-          <button
-            id="view-all-projects-btn"
-            onClick={() => onNavigate('/work')}
-            className="group inline-flex items-center gap-2 text-sm font-bold text-neutral-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-          >
-            <span>{language === 'id' ? 'Lihat Semua Proyek' : 'View All Projects'}</span>
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-          </button>
-        </div>
-
-        {/* Alternating Editorial Project Grid */}
-        <div className="space-y-16">
-          {featuredProjects.map((proj, idx) => {
-            const isFullWidth = idx % 3 === 0;
-
-            return (
-              <motion.div
-                key={proj.id}
-                id={`featured-project-${proj.slug}`}
-                data-cursor="project"
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-50px' }}
-                transition={{ duration: 0.6 }}
-                onClick={() => onNavigate(`/work/${proj.slug}`)}
-                className={`group cursor-pointer rounded-3xl overflow-hidden border border-neutral-200/80 dark:border-neutral-800 bg-neutral-100/60 dark:bg-neutral-900/60 hover:shadow-xl transition-all duration-500 ${
-                  isFullWidth ? 'grid grid-cols-1 lg:grid-cols-12 gap-8' : ''
-                }`}
-              >
-                {/* Project Image Box */}
-                <div
-                  className={`relative overflow-hidden ${
-                    isFullWidth ? 'lg:col-span-7 aspect-[16/10]' : 'aspect-[16/10]'
-                  }`}
-                >
-                  <img
-                    src={proj.cover_image}
-                    alt={language === 'id' ? proj.title_id : proj.title_en}
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-                  />
-                  <div className="absolute top-4 left-4">
-                    <span className="px-3 py-1 rounded-full bg-black/60 backdrop-blur-md text-white text-[11px] font-bold uppercase tracking-wider">
-                      {proj.category_name || 'Project'}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Project Info Box */}
-                <div
-                  className={`p-8 md:p-10 flex flex-col justify-between ${
-                    isFullWidth ? 'lg:col-span-5' : ''
-                  }`}
-                >
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400 font-accent font-semibold">
-                      <span>{proj.client}</span>
-                      <span>{proj.year}</span>
-                    </div>
-
-                    <h3 className="font-display font-bold text-2xl md:text-3xl text-neutral-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                      {language === 'id' ? proj.title_id : proj.title_en}
-                    </h3>
-
-                    <p className="text-neutral-600 dark:text-neutral-300 text-sm leading-relaxed line-clamp-3">
-                      {language === 'id' ? proj.short_description_id : proj.short_description_en}
-                    </p>
-
-                    {/* Services Tags */}
-                    <div className="flex flex-wrap gap-1.5 pt-2">
-                      {proj.services.slice(0, 3).map((srv, sIdx) => (
-                        <span
-                          key={sIdx}
-                          className="px-2.5 py-1 rounded-md bg-neutral-200/80 dark:bg-neutral-800 text-[11px] font-medium text-neutral-700 dark:text-neutral-300"
-                        >
-                          {srv}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="pt-6 flex items-center gap-2 text-xs font-bold text-blue-600 dark:text-blue-400 group-hover:underline">
-                    <span>{language === 'id' ? 'Buka Studi Kasus' : 'Explore Case Study'}</span>
-                    <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                  </div>
-                </div>
-              </motion.div>
-            );
-          })}
-        </div>
-      </section>
 
       {/* SECTION 04: EXPERTISE / WHAT I DO */}
       <section id="expertise-section" className="py-24 bg-neutral-200/40 dark:bg-neutral-900/40 border-y border-neutral-200 dark:border-neutral-800">
